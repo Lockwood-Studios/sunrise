@@ -1,0 +1,48 @@
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build the site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Package Sunrise with local Inter for the Office sandbox
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir dist
+          archive="$RUNNER_TEMP/inter.tgz"
+          curl --fail --silent --show-error --max-time 90 -o "$archive" https://registry.npmjs.org/@fontsource-variable/inter/-/inter-5.3.2.tgz
+          echo "3f4591ec7f7cf1763ce7afb6dc8c4c351ae7c942f18ec344491acb231b27a409  $archive" | sha256sum -c -
+          tar -xOzf "$archive" package/files/inter-latin-wght-normal.woff2 > dist/inter.woff2
+          tar -xOzf "$archive" package/LICENSE > dist/Inter-LICENSE.txt
+          sed -e '/<link .*fonts\.googleapis\.com/d' -e '/<link .*fonts\.gstatic\.com/d' \
+            -e 's|<style>|<style>@font-face{font-family:Inter;font-style:normal;font-weight:100 900;font-display:swap;src:url(./inter.woff2) format("woff2")}|' \
+            index.html > dist/index.html
+          test -s dist/index.html && test -s dist/inter.woff2 && test -s dist/Inter-LICENSE.txt || exit 1
+          grep -Fq 'url(./inter.woff2)' dist/index.html
+          if grep -Eq 'https?://|//fonts\.' dist/index.html; then
+            echo "Bundle the external resources in dist before submitting to the Office." >&2
+            exit 1
+          fi
+      - name: Keep the build
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: build
+          path: dist
+          if-no-files-found: error
+          retention-days: 30

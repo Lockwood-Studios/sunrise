@@ -744,10 +744,31 @@
       nav { padding: 18px 24px; }
       .nav-links { display: none; }
       .section-wrap { padding: 90px 28px; }
-      .intro-grid, .specs-intro { grid-template-columns: 1fr; gap: 48px; }
-      .features-grid, .testi-grid { grid-template-columns: 1fr; }
+      /* minmax(0, 1fr), not 1fr: a column must never grow wider than the screen to fit what it holds. */
+      .intro-grid, .specs-intro { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+      .features-grid, .testi-grid { grid-template-columns: minmax(0, 1fr); }
+      /* The gradient is painted only inside the box: room below for the tail of the y in "1/day". */
+      .stat-num { padding-bottom: 0.15em; margin-bottom: calc(8px - 0.15em); }
       .footer-grid { grid-template-columns: 1fr 1fr; }
       #cta { padding: 100px 28px; }
+    }
+
+    /* Phones: the four numbers stay two by two and shrink with the screen; the spec table's divider stays straight. */
+    @media (max-width: 480px) {
+      .intro-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 48px; }
+      .stat-box { padding: 26px 16px; }
+      .stat-num { font-size: clamp(26px, 13.6vw - 17.5px, 42px); }
+      .spec-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .spec-key, .spec-val { padding: 22px 20px; }
+    }
+
+    /* The smallest phones: the spec table, the price card and the footer give up side space for their words. */
+    @media (max-width: 374px) {
+      .spec-key, .spec-val { padding: 20px 16px; }
+      .spec-key { font-size: 11px; letter-spacing: 0.06em; }
+      .pricing-card { padding: 56px 32px; }
+      .footer-inner { padding: 64px 28px 48px; }
+      .footer-grid { gap: 48px 28px; }
     }
   </style>
 </head>
@@ -839,7 +860,7 @@
         <p class="label reveal">What Is Sunrise?</p>
         <h2 class="section-title reveal reveal-delay-1">
           We didn't construct it.<br/>
-          We just showed up.
+          We just showed&nbsp;up.
         </h2>
         <p class="section-sub reveal reveal-delay-2">
           Sunrise is a free, open-atmosphere event that occurs daily at the edge of your horizon.

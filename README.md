@@ -12,7 +12,7 @@ SUNRISE™ is a pure HTML/CSS/JS promotional site that parodies Silicon Valley s
 - **Animated sun** — rises from the horizon with rays, parallax stars fade out as daylight arrives
 - **7 content sections** — hero, intro stats, features grid, testimonials, spec table, pricing, and CTA
 - **Scroll-reveal animations** — sections animate in as they enter the viewport
-- **Responsive layout** — adapts to mobile at ≤900px breakpoint
+- **Responsive layout** — one column at 900px and narrower, tighter boxes on phones (480px) and the smallest phones (374px)
 - **Marquee divider** — a looping horizontal text band between sections
 - No framework, and nothing loaded from other sites once built
 
@@ -38,6 +38,17 @@ npm test
 
 The Studio Office runs these steps on a studio Mac for each commit on `main` and takes the site from `dist/`. `dist/` and `node_modules/` are not committed.
 
+### Checking the layout
+
+`tools/check-layout.mjs` opens the built page in a running Chromium at phone and desktop widths. It fails if the page is wider than the screen, if any text is cut off, or if a link does not land on its section.
+
+```
+npm i --no-save playwright-core
+npm run check:layout -- <the browser's DevTools address>
+```
+
+Add `--shots <folder>` to keep pictures of the whole page.
+
 ## Structure
 
 ```
@@ -47,7 +58,8 @@ sunrise/
 ├── package-lock.json
 └── tools/
     ├── build.mjs          # Makes dist/
-    └── build.test.mjs     # Checks what the build makes
+    ├── build.test.mjs     # Checks what the build makes
+    └── check-layout.mjs   # Checks the page in a browser, on phones and desktop
 ```
 
 ## Tech

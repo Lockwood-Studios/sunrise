@@ -14,26 +14,45 @@ SUNRISE™ is a pure HTML/CSS/JS promotional site that parodies Silicon Valley s
 - **Scroll-reveal animations** — sections animate in as they enter the viewport
 - **Responsive layout** — adapts to mobile at ≤900px breakpoint
 - **Marquee divider** — a looping horizontal text band between sections
-- No dependencies, no build step, no framework
+- No framework, and nothing loaded from other sites once built
 
 ## Usage
 
-Just open `index.html` in a browser. No server required.
+To look at the page while editing, open `index.html` in a browser. No server required.
 
 ```
 open index.html
 ```
 
+## Build
+
+The site that visitors get is built into `dist/`. It needs Node.js 20 or newer.
+
+```
+npm ci
+npm run build
+npm test
+```
+
+`npm run build` (`tools/build.mjs`) copies `index.html`, takes out the Google Fonts links, and adds the Inter font and its licence from the pinned `@fontsource-variable/inter` package, so the built page loads nothing from another site. It stops with an error if the page would.
+
+The Studio Office runs these steps on a studio Mac for each commit on `main` and takes the site from `dist/`. `dist/` and `node_modules/` are not committed.
+
 ## Structure
 
 ```
 sunrise/
-└── index.html   # Everything: HTML, CSS, and JS in one file
+├── index.html             # The page: HTML, CSS, and JS in one file
+├── package.json           # The build and test commands, and the pinned font
+├── package-lock.json
+└── tools/
+    ├── build.mjs          # Makes dist/
+    └── build.test.mjs     # Checks what the build makes
 ```
 
 ## Tech
 
 - Plain HTML5, CSS3, and vanilla JavaScript
-- [Inter](https://fonts.google.com/specimen/Inter) via Google Fonts
+- [Inter](https://fonts.google.com/specimen/Inter), served from the site when built and via Google Fonts when `index.html` is opened directly
 - `IntersectionObserver` for scroll-reveal
 - `scroll` event listener for hero animation progress
